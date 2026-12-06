@@ -113,10 +113,10 @@
                 //console.log('thumbnails map', m);
                 return (
                   <div key={m.M} id={m.M} className={"thumbnail-box " + (match && m.M == match[1] ? "selected" : "")} >
-                    <Link to={'/' + props.data.catalog + '/images/'+m.M} >
+                    <Link to={'/' + props.data.catalog + '/images/'+m.M} state={{ m: m }} >
                       <img className="thumbnail-img" src={'/' + props.data.catalog + '/thumbnails/'+(props.data.catalog == 'mosaic' ? 'MOSAIC_' : '')+m.M+'.webp'} title={m.M} alt={m.M} loading="lazy" />
                     </Link>
-                    <div style={{"text-align": "center", "height": "100px"}} ><ImageCaption m={m} /></div>
+                    <div style={{"text-align": "center", "height": "100px"}} ><ImageCaption m={m} catalog={props.data.catalog} /></div>
                   </div>
                 );
               }
@@ -141,7 +141,12 @@
             //console.log('TopPage useEffect match 1', match);
             const match = document.baseURI.match(/^.*\/#((M|C|IC|NGC)(\d+))$/);
             //console.log('Key pressed:', '<' + event.key + '>', match ? match[3] : 'not match');
+            //console.log('Image: location.state', location.state?.m.M, location.state);
             const m = match ? ((props.data.catalog == 'ngc' || props.data.catalog == 'mosaic') ? props.data.list.find((m) => m.M == match[1]) : props.data.list[match[3]-1]) : props.data.list[0]
+            //const m = match ? (location.state?.m ? location.state.m
+            //                                     : ((props.data.catalog == 'ngc' || props.data.catalog == 'mosaic') ? props.data.list.find((m) => m.M == match[1])
+            //                                                                                                        : props.data.list[match[3]-1]))
+            //                : props.data.list[0]
             switch (event.key) {
               case 'Escape':
                 document.getElementById('top').scrollIntoView();
@@ -154,15 +159,18 @@
                 document.getElementById('bottom').scrollIntoView();
                 break;
               case 'ArrowLeft':
+                //navigate('#' + (match ? props.data.list[m.prev].M : m.M), {state: { m: match ? props.data.list[m.prev] : m}} )
                 navigate('#' + (match ? props.data.list[m.prev].M : m.M))
                 break;
               case 'ArrowRight':
-                navigate('#' + (match ? props.data.list[m.next].M : m.M))
+                //navigate('#' + (match ? props.data.list[m.next].M : m.M), {state: { m: match ? props.data.list[m.next] : m}} )
+                navigate('#' + (props.data.list[m.next].M), {state: { m: props.data.list[m.next] }} )
                 break;
               case 'Enter':
                 event.preventDefault();
                 if (match) {
                   //console.log('handleKeyDown Enter', 'navigate /messier/images/M' + match[1]);
+                  //navigate('/' + props.data.catalog + '/images/' + m.M, {state: { m: m }} );
                   navigate('/' + props.data.catalog + '/images/' + match[1]);
                 }
                 break;
@@ -256,6 +264,7 @@
 
       function Image(props) {
         //console.log('Image props', props);
+        const location = useLocation();
         const navigate = useNavigate();
         const { id } = useParams();
         const [annotation, setAnnotation ] = useState(false);
@@ -268,7 +277,8 @@
         if (!match) {
           return;
         }
-        const m = (props.data.catalog == 'ngc' || props.data.catalog == 'mosaic') ? props.data.list.find((m) => m.M == match[0]) : props.data.list[match[2]-1];
+        //console.log('Image: location.state', location.state?.m.M, location.state);
+        const m = location.state?.m ? location.state.m : (props.data.catalog == 'ngc' || props.data.catalog == 'mosaic') ? props.data.list.find((m) => m.M == match[0]) : props.data.list[match[2]-1];
         //console.log('Image config', m);
 
         useEffect(() => {
@@ -311,11 +321,11 @@
               <div style={{width: "30%"}}><button ref={annoRef} style={{padding: "5px 15px"}} onClick={toggle_annotation}>Annotation {annotation ? "Off" : "On"}</button></div>
             </div>
             <div style={{"display": "flex", "justify-content": "center"}} >
-              <Link ref={prevRef} style={{"display": "flex", "align-items": "center"}} to={'/'+props.data.catalog+'/images/' + props.data.list[m.prev].M} ><img src="/common/btn-prev.png" alt="Prev" /></Link>
+              <Link ref={prevRef} style={{"display": "flex", "align-items": "center"}} to={'/'+props.data.catalog+'/images/' + props.data.list[m.prev].M} state={{ m: props.data.list[m.prev] }} ><img src="/common/btn-prev.png" alt="Prev" /></Link>
               <img style={{"max-width": "90%", "height": "auto", "margin": "10px 5px"}} src={'/'+props.data.catalog+'/images/' + (annotation ? m.I.substring(0, m.I.length-5) + '-A.webp' : m.I)} title={m.M} alt={m.M} onClick={toggle_annotation} />
-              <Link ref={nextRef} style={{"display": "flex", "align-items": "center"}} to={'/'+props.data.catalog+'/images/' + props.data.list[m.next].M} ><img src="/common/btn-next.png" alt="Next" /></Link>
+              <Link ref={nextRef} style={{"display": "flex", "align-items": "center"}} to={'/'+props.data.catalog+'/images/' + props.data.list[m.next].M} state={{ m: props.data.list[m.next] }} ><img src="/common/btn-next.png" alt="Next" /></Link>
             </div>
-            <div style={{"text-align": "center"}} ><ImageCaption m={m} /></div>
+            <div style={{"text-align": "center"}} ><ImageCaption m={m} catalog={props.data.catalog} /></div>
           </div>
         );
       }
@@ -326,6 +336,10 @@
         return (
           <>
             <div style={{"font-size":"85%"}}>{m.D} {m.T} {m.EQ ? 'EQ ' : ''}{m.S}s G{m.G} {m.E} {m.F}</div>
+            {props.catalog == 'mosaic' &&
+              m.mosaic.view.map(function(v) {
+                return (<div style={{"font-size":"85%"}}>coord {v.CO} {v.SS}/{v.ST} {v.E}</div>);
+            })}
             {m.C1.map(function(c) {
               return (<div>{c}</div>);
             })}
