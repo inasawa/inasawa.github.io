@@ -116,7 +116,7 @@
                     <Link to={'/' + props.data.catalog + '/images/'+m.M} state={{ m: m }} >
                       <img className="thumbnail-img" src={'/' + props.data.catalog + '/thumbnails/'+(props.data.catalog == 'mosaic' ? 'MOSAIC_' : '')+m.M+'.webp'} title={m.M} alt={m.M} loading="lazy" />
                     </Link>
-                    <div style={{"text-align": "center", "height": "100px"}} ><ImageCaption m={m} catalog={props.data.catalog} /></div>
+                    <div style={{"text-align": "center", "height": props.data.catalog == 'mosaic' ? "140px" : "100px"}} ><ImageCaption m={m} catalog={props.data.catalog} /></div>
                   </div>
                 );
               }
@@ -335,11 +335,17 @@
         const m = props.m;
         return (
           <>
-            <div style={{"font-size":"85%"}}>{m.D} {m.T} {m.EQ ? 'EQ ' : ''}{m.S}s G{m.G} {m.E} {m.F}</div>
+            <div style={{"font-size":"85%"}}>
+            <div>{m.D} {m.T} {m.EQ ? 'EQ ' : ''}{m.S}s G{m.G} {m.E} {m.F}</div>
             {props.catalog == 'mosaic' &&
-              m.mosaic.view.map(function(v) {
-                return (<div style={{"font-size":"85%"}}>coord {v.CO} {v.SS}/{v.ST} {v.E}</div>);
-            })}
+              <>
+              <div>X:{m.mosaic.X} Y:{m.mosaic.Y}</div>
+              {m.mosaic.view.map(function(v) {
+                return (<div>coord {v.CO} {v.SS}/{v.ST} {v.E}</div>);
+              })}
+              </>
+            }
+            </div>
             {m.C1.map(function(c) {
               return (<div>{c}</div>);
             })}
