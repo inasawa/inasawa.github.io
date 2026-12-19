@@ -24,6 +24,11 @@
           "react/jsx-runtime": "https://esm.sh/react@19.3.1/jsx-runtime",
           "react-dom/client": "https://esm.sh/react-dom@19.3.1/client",
           "react-router": "https://esm.sh/react-router@8.4.0"
+         2026-12-18
+          "react": "https://esm.sh/react@19.3.1",
+          "react/jsx-runtime": "https://esm.sh/react@19.3.1/jsx-runtime",
+          "react-dom/client": "https://esm.sh/react-dom@19.3.1/client",
+          "react-router": "https://esm.sh/react-router@8.5.5"
     -->
     <script type="importmap">
       {
@@ -31,7 +36,7 @@
           "react": "https://esm.sh/react@19.3.1",
           "react/jsx-runtime": "https://esm.sh/react@19.3.1/jsx-runtime",
           "react-dom/client": "https://esm.sh/react-dom@19.3.1/client",
-          "react-router": "https://esm.sh/react-router@8.4.0"
+          "react-router": "https://esm.sh/react-router@8.5.5"
         }
       }
     </script>
@@ -104,8 +109,10 @@
               return (<span className={"link-list-"+props.data.catalog} key={m.M}>{m.M}</span>);
             }
           });
-        const match = location.hash.match(/^#((M|C|IC|NGC|SH2-)(\d+))$/);
+        //const match = location.hash.match(/^#((M|C|IC|NGC|SH2-)(\d+))$/);
         //console.log('TopPage location', location.pathname, location.hash, match);
+        //console.log('TopPage location', location.pathname, location.hash);
+        //<div key={m.M} id={m.M} className={"thumbnail-box " + (match && m.M == match[1] ? "selected" : "")} >
         const thumbnails = 
           props.data.list.map(function(m) {
             //console.log(m.I);
@@ -113,7 +120,7 @@
               if (!m.N || m.M == m.N) {
                 //console.log('thumbnails map', m);
                 return (
-                  <div key={m.M} id={m.M} className={"thumbnail-box " + (match && m.M == match[1] ? "selected" : "")} >
+                  <div key={m.M} id={m.M} className={"thumbnail-box " + (m.M == location.hash.substring(1) ? "selected" : "")} >
                     <Link to={'/' + props.data.catalog + '/images/'+m.M} state={{ m: m }} >
                       <img className="thumbnail-img" src={'/' + props.data.catalog + '/thumbnails/'+(props.data.catalog == 'mosaic' ? 'MOSAIC_' : '')+m.M+'.webp'} title={m.M} alt={m.M} loading="lazy" />
                     </Link>
@@ -144,6 +151,7 @@
             //console.log('Key pressed:', '<' + event.key + '>', match ? match[3] : 'not match');
             //console.log('Image: location.state', location.state?.m.M, location.state);
             const m = match ? ((props.data.catalog == 'ngc' || props.data.catalog == 'mosaic') ? props.data.list.find((m) => m.M == match[1]) : props.data.list[match[3]-1]) : props.data.list[0]
+            //console.log('TopPage useEffect', m);
             //const m = match ? (location.state?.m ? location.state.m
             //                                     : ((props.data.catalog == 'ngc' || props.data.catalog == 'mosaic') ? props.data.list.find((m) => m.M == match[1])
             //                                                                                                        : props.data.list[match[3]-1]))
@@ -161,11 +169,15 @@
                 break;
               case 'ArrowLeft':
                 //navigate('#' + (match ? props.data.list[m.prev].M : m.M), {state: { m: match ? props.data.list[m.prev] : m}} )
-                navigate('#' + (match ? props.data.list[m.prev].M : m.M))
+                //navigate('#' + (match ? props.data.list[m.prev].M : m.M), {state: { m: props.data.list[m.prev] }} )
+                //console.log('ArrowLeft match', match);
+                navigate('#' + (match ? props.data.list[m.prev].M : m.M));
                 break;
               case 'ArrowRight':
                 //navigate('#' + (match ? props.data.list[m.next].M : m.M), {state: { m: match ? props.data.list[m.next] : m}} )
-                navigate('#' + (props.data.list[m.next].M), {state: { m: props.data.list[m.next] }} )
+                //navigate('#' + (props.data.list[m.next].M), {state: { m: props.data.list[m.next] }} )
+                //console.log('ArrowRight match', match);
+                navigate('#' + (match ? props.data.list[m.next].M : m.M) )
                 break;
               case 'Enter':
                 event.preventDefault();
@@ -273,14 +285,19 @@
         const prevRef = useRef();
         const nextRef = useRef();
         const annoRef = useRef();
-        const match = id.match(/^(M|C|IC|NGC|SH2-)(\d+)$/);
+        const match = id.match(/^(M|C)(\d+)$/);
+        //const match = id.match(/^(M|C|IC|NGC|SH2-)(\d+)$/);
         //console.log('Image match', match);
-        if (!match) {
+        //if (!match) {
+        //  return;
+        //}
+        //console.log('Image: location.state', location.state?.m.M, location.state);
+        //const m = location.state?.m ? location.state.m : (props.data.catalog == 'ngc' || props.data.catalog == 'mosaic') ? props.data.list.find((m) => m.M == match[0]) : props.data.list[match[2]-1];
+        const m = location.state?.m ? location.state.m : match ? props.data.list[match[2]-1] : props.data.list.find((m) => m.M == id);
+        //console.log('Image config', m);
+        if (!m) {
           return;
         }
-        //console.log('Image: location.state', location.state?.m.M, location.state);
-        const m = location.state?.m ? location.state.m : (props.data.catalog == 'ngc' || props.data.catalog == 'mosaic') ? props.data.list.find((m) => m.M == match[0]) : props.data.list[match[2]-1];
-        //console.log('Image config', m);
 
         useEffect(() => {
           const handleKeyDown = (event) => {
