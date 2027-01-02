@@ -55,10 +55,11 @@
           <BrowserRouter>
             <Routes>
               <Route index element={<Navigate to="/messier/" />} />
-              <Route path="/messier/*"  element={<GetData data_path="/messier/messier.json" />} />
-              <Route path="/caldwell/*" element={<GetData data_path="/caldwell/caldwell.json" />} />
-              <Route path="/ngc/*"      element={<GetData data_path="/ngc/ngc.json" />} />
-              <Route path="/mosaic/*"   element={<GetData data_path="/mosaic/mosaic.json" />} />
+              <Route path="/messier/*"   element={<GetData data_path="/messier/messier.json" />} />
+              <Route path="/caldwell/*"  element={<GetData data_path="/caldwell/caldwell.json" />} />
+              <Route path="/sharpless/*" element={<GetData data_path="/sharpless/sharpless.json" />} />
+              <Route path="/ngc/*"       element={<GetData data_path="/ngc/ngc.json" />} />
+              <Route path="/mosaic/*"    element={<GetData data_path="/mosaic/mosaic.json" />} />
             </Routes>
           </BrowserRouter>
         );
@@ -106,7 +107,9 @@
               }
             }
             else {
-              return (<span className={"link-list-"+props.data.catalog} key={m.M}>{m.M}</span>);
+              if (props.data.catalog != 'sharpless') {
+                return (<span className={"link-list-"+props.data.catalog} key={m.M}>{m.M}</span>);
+              }
             }
           });
         //const match = location.hash.match(/^#((M|C|IC|NGC|SH2-)(\d+))$/);
@@ -206,7 +209,7 @@
                   <div>DWARF mini で撮影したメシエ天体一覧</div>
                   <div>東京都内の明るい空（ボートル・スケール 9）でも</div>
                   <div>全 {props.data.count} 天体（{props.data.image_count} 画像）を撮影できました</div>
-                  <div><span>【メシエ天体】</span><span><Link to="/caldwell/">【カルドウェル天体】</Link></span><span><Link to="/ngc/">【その他天体】</Link></span><span><Link to="/mosaic/">【アストロモザイク撮影】</Link></span></div>
+                  <div><span>【メシエ天体】</span><span><Link to="/caldwell/">【カルドウェル天体】</Link></span><span><Link to="/sharpless/">【シャープレス天体】</Link></span><span><Link to="/ngc/">【その他天体】</Link></span><span><Link to="/mosaic/">【アストロモザイク撮影】</Link></span></div>
                 </>;
             reference = <div>※ 天体に関する情報は主に Wikipedia <a href="https://ja.wikipedia.org/wiki/%E3%83%A1%E3%82%B7%E3%82%A8%E5%A4%A9%E4%BD%93%E3%81%AE%E4%B8%80%E8%A6%A7">メシエ天体の一覧</a> を参照</div>;
             break;
@@ -218,7 +221,19 @@
                   <div>DWARF mini で撮影したカルドウェル天体一覧</div>
                   <div>東京都内の明るい空（ボートル・スケール 9）で挑戦中</div>
                   <div>{props.data.count} 天体（{props.data.image_count} 画像）を撮影</div>
-                  <div><span><Link to="/messier/">【メシエ天体】</Link></span><span>【カルドウェル天体】</span><span><Link to="/ngc/">【その他天体】</Link></span><span><Link to="/mosaic/">【アストロモザイク撮影】</Link></span></div>
+                  <div><span><Link to="/messier/">【メシエ天体】</Link></span><span>【カルドウェル天体】</span><span><Link to="/sharpless/">【シャープレス天体】</Link></span><span><Link to="/ngc/">【その他天体】</Link></span><span><Link to="/mosaic/">【アストロモザイク撮影】</Link></span></div>
+                </>;
+            reference = <div>※ 天体に関する情報は主に Wikipedia <a href="https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%AB%E3%83%89%E3%82%A6%E3%82%A7%E3%83%AB%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B0%E3%81%AE%E4%B8%80%E8%A6%A7">カルドウェルカタログの一覧</a> を参照</div>;
+            break;
+          case 'sharpless':
+            document.title = "DWARF mini でシャープレス天体撮影";
+            header = 
+                <>
+                  <h1 id="top">DWARF mini でシャープレス天体撮影</h1>
+                  <div>DWARF mini で撮影したシャープレス天体一覧</div>
+                  <div>東京都内の明るい空（ボートル・スケール 9）で挑戦中</div>
+                  <div>{props.data.count} 天体（{props.data.image_count} 画像）を撮影</div>
+                  <div><span><Link to="/messier/">【メシエ天体】</Link></span><span><Link to="/caldwell/">【カルドウェル天体】</Link></span><span>【シャープレス天体】</span><span><Link to="/ngc/">【その他天体】</Link></span><span><Link to="/mosaic/">【アストロモザイク撮影】</Link></span></div>
                 </>;
             reference = <div>※ 天体に関する情報は主に Wikipedia <a href="https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%AB%E3%83%89%E3%82%A6%E3%82%A7%E3%83%AB%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B0%E3%81%AE%E4%B8%80%E8%A6%A7">カルドウェルカタログの一覧</a> を参照</div>;
             break;
@@ -230,7 +245,7 @@
                   <div>DWARF mini で撮影したその他天体一覧</div>
                   <div>東京都内の明るい空（ボートル・スケール 9）で挑戦中</div>
                   <div>{props.data.image_count} 画像を撮影</div>
-                  <div><span><Link to="/messier/">【メシエ天体】</Link></span><span><Link to="/caldwell/">【カルドウェル天体】</Link></span><span>【その他天体】</span><span><Link to="/mosaic/">【アストロモザイク撮影】</Link></span></div>
+                  <div><span><Link to="/messier/">【メシエ天体】</Link></span><span><Link to="/caldwell/">【カルドウェル天体】</Link></span><span><Link to="/sharpless/">【シャープレス天体】</Link></span><span>【その他天体】</span><span><Link to="/mosaic/">【アストロモザイク撮影】</Link></span></div>
                 </>;
             reference = <div>※ 天体に関する情報は主に Wikipedia <a href="https://ja.wikipedia.org/wiki/%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%8D%E3%83%A9%E3%83%AB%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B0%E5%A4%A9%E4%BD%93%E3%81%AE%E4%B8%80%E8%A6%A7">ニュージェネラルカタログ天体の一覧</a> を参照</div>;
             break;
@@ -242,7 +257,7 @@
                   <div>DWARF mini で撮影したアストロモザイク撮影一覧</div>
                   <div>東京都内の明るい空（ボートル・スケール 9）で挑戦中</div>
                   <div>{props.data.image_count} 画像を撮影</div>
-                  <div><span><Link to="/messier/">【メシエ天体】</Link></span><span><Link to="/caldwell/">【カルドウェル天体】</Link></span><span><Link to="/ngc/">【その他天体】</Link></span><span>【アストロモザイク撮影】</span></div>
+                  <div><span><Link to="/messier/">【メシエ天体】</Link></span><span><Link to="/caldwell/">【カルドウェル天体】</Link></span><span><Link to="/sharpless/">【シャープレス天体】</Link></span><span><Link to="/ngc/">【その他天体】</Link></span><span>【アストロモザイク撮影】</span></div>
                 </>;
             reference = <div>※ 天体に関する情報は主に Wikipedia <a href="https://ja.wikipedia.org/wiki/%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%8D%E3%83%A9%E3%83%AB%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B0%E5%A4%A9%E4%BD%93%E3%81%AE%E4%B8%80%E8%A6%A7">ニュージェネラルカタログ天体の一覧</a> を参照</div>;
             break;
